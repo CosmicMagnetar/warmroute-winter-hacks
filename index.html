@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarmRoute · Demo campus</title>
+<link rel="stylesheet" href="style.css">
+<header><b><span aria-hidden="true">↝</span> WarmRoute</b><small>Demo campus</small></header>
+<main>
+<h1>A better walk after dark.</h1>
+<div class="layout">
+  <section class="map-panel" aria-label="Campus map">
+    <canvas id="map" width="720" height="370" aria-label="Route drawing. Path details are listed in the comparison."></canvas>
+    <div class="legend"><span><i></i> Recommended</span><span><i></i> Shortest alternative</span><span><i></i> Campus walkway</span></div>
+  </section>
+  <section class="controls" aria-labelledby="compare-heading">
+    <h2 id="compare-heading">Compare walking routes</h2>
+    <div class="locations"><label>Origin<select id="from"></select></label><label>Destination<select id="to"></select></label></div>
+    <fieldset><legend>Conditions</legend>
+      <label><input type="radio" name="weather" value="clear">Clear</label>
+      <label><input type="radio" name="weather" value="cold" checked>Cold</label>
+      <label><input type="radio" name="weather" value="fog">Fog</label>
+    </fieldset>
+    <div id="results" aria-live="polite"></div>
+  </section>
+</div>
+<footer>Fictional campus · Simulated conditions · Walking times are estimates</footer>
+</main>
+<script type="module" src="app.mjs"></script>
+</html>
