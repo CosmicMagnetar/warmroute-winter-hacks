@@ -22,29 +22,56 @@ function line(a,b,color,width,dash=[]) {
   map.stroke();
 }
 function plot(route,color,width,dash) {
-  for (let index=1;index<route.nodes.length;index++) {
-    line(places[route.nodes[index-1]],places[route.nodes[index]],color,width,dash);
-  }
+  map.beginPath();
+  map.strokeStyle=color;
+  map.lineWidth=width;
+  map.setLineDash(dash ?? []);
+  route.nodes.forEach((id,index)=>{
+    const {x,y}=places[id];
+    if (index) map.lineTo(x,y);
+    else map.moveTo(x,y);
+  });
+  map.stroke();
 }
 function draw(data) {
-  map.fillStyle='#0a1426';
+  map.fillStyle='#111e23';
   map.fillRect(0,0,720,370);
-  for(let x=0;x<=720;x+=24) line({x,y:0},{x,y:370},'#16243b',1);
-  for(let y=0;y<=370;y+=24) line({x:0,y},{x:720,y},'#16243b',1);
+  map.setLineDash([]);
+  map.lineWidth=1;
+  map.strokeStyle='#23343a';
+  for(let i=0;i<9;i++) {
+    map.beginPath();
+    map.ellipse(115,88,36+i*14,22+i*11,-.35,0,Math.PI*2);
+    map.stroke();
+  }
+  for(let i=0;i<8;i++) {
+    map.beginPath();
+    map.ellipse(285,384,49+i*20,15+i*8,-.2,0,Math.PI*2);
+    map.stroke();
+  }
   map.lineCap='round';
-  for (const [a,b] of paths) line(places[a],places[b],'#374d6b',4);
+  for (const [a,b] of paths) line(places[a],places[b],'#4f6669',4);
   if (data) {
-    plot(data.recommended,'#97f6cc',8);
-    if (!data.sameRoute) plot(data.direct,'#ffbc91',3,[6,7]);
+    plot(data.recommended,'#14251f',14);
+    plot(data.recommended,'#c0f4a5',7);
+    if (!data.sameRoute) plot(data.direct,'#f8c993',3,[7,8]);
   }
   for (const [id,{x,y,name}] of Object.entries(places)) {
     map.font='600 15px system-ui';
     const w=map.measureText(name).width+18;
-    map.fillStyle='#182b45';map.fillRect(x-w/2,y-34,w,22);
+    map.fillStyle='#203239';map.fillRect(x-w/2,y-34,w,22);
     map.fillStyle='#edf5fe';map.fillText(name,x-w/2+9,y-18);
     map.beginPath();map.arc(x,y,id===from.value||id===to.value?7:4,0,Math.PI*2);
-    map.fillStyle=id===from.value||id===to.value?'#97f6cc':'#a4b6ce';map.fill();
+    map.fillStyle=id===from.value||id===to.value?'#c0f4a5':'#bfd0d0';map.fill();
   }
+}
+function tradeoff(data) {
+  if (data.sameRoute) return '<p class="tradeoff">The recommended and shortest routes match.</p>';
+  const minutes=data.recommended.minutes-data.direct.minutes;
+  const extra=minutes ? `About ${minutes} min longer` : 'Same estimated time';
+  const key=document.querySelector('input:checked').value==='cold'?'covered':'lit';
+  const gain=data.recommended[key]-data.direct[key];
+  return `<p class="tradeoff">${extra} · ${gain>0?`+${gain} m ${key}`:'see distance, shelter and lighting below'}</p>`;
 }
 function card(title,route,note,alternate=false) {
   const stops=route.nodes.map(id=>places[id].name).join(' → ');
@@ -63,7 +90,7 @@ async function update() {
     if (!response.ok) throw new Error(data.error ?? 'Route comparison failed.');
     if (request!==latestRequest) return;
     draw(data);
-    results.innerHTML=card(data.sameRoute?'Shortest route recommended':'Recommended route',data.recommended,notes[weather]);
+    results.innerHTML=tradeoff(data)+card(data.sameRoute?'Shortest route recommended':'Recommended route',data.recommended,notes[weather]);
     if (!data.sameRoute) results.innerHTML+=card('Shortest alternative',data.direct,'The shortest option by distance.',true);
   } catch(error) {
     if (request!==latestRequest) return;
